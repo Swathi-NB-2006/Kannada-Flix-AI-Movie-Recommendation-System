@@ -1,0 +1,23 @@
+# Environment secrets
+.env
+
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated local data, SQLite DB, posters, and ML artifacts
+data/*.db
+data/*.db-journal
+data/*.joblib
+data/*.pkl
+data/*.npz
+data/posters/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,95 +1,77 @@
-# 🎬 KannadaFlix AI
+# KannadaFlix AI — Smart Kannada Movie Discovery & Recommendation System
 
-### Discover Kannada Cinema in a Smarter Way!
+A lightweight, demo-ready **AI/ML Kannada movie discovery web application** built with Python, Streamlit, Scikit-learn, SQLite, Pillow, and the real TMDB API (`with_original_language=kn`). Runs smoothly on a normal student laptop without a GPU.
 
-KannadaFlix AI is a smart Kannada movie discovery and recommendation system developed using Python and Streamlit. It helps users discover Kannada movies based on their interests, moods and visual poster similarities.
+---
 
-## ✨ Features
+## Key Features
+1. **Real Kannada Movie Dataset (TMDB + SQLite Cache):** Fetches Kannada-language movies (`with_original_language=kn`) across popular and latest releases, enriches them with cast, director, keywords, runtime, and YouTube trailers, and caches poster thumbnails locally.
+2. **ML Content-Based Recommender:** Builds a weighted "movie soup" profile (normalized cast, director, genres, keywords, tagline, overview) using **TF-IDF (`ngram_range=(1,2)`)** and **Cosine Similarity**.
+3. **Kannada Movie DNA & Explainability:** Displays each movie's visual DNA strands and explains every recommendation using only verified metadata overlaps (shared genres, cast, director, keywords, or storyline themes).
+4. **Mood Finder:** Interactive emoji mood tiles (Romantic, Action, Comedy, Thriller, Emotional, Family, Mystery, Feel-good) combining genre rules, keyword boosting, and TF-IDF tone similarity.
+5. **Poster-Based Visual Discovery:** Upload any movie poster (JPG/PNG/WebP) to find visually similar Kannada posters using **Pillow + NumPy** (64-bit dHash + 8×8×8 RGB histogram + 8×8 spatial layout).
+6. **Smart Search & Live TMDB Import:** Partial and typo-tolerant fuzzy search across titles, original Kannada titles, actors, and directors, plus optional live TMDB import.
+7. **Watchlist & Personalized "For You" Picks:** Local SQLite watchlist (`To Watch` / `Watched`), 5-star ratings, favorite genre preferences, and weighted personalized ranking.
 
-- **Movie Search:** Search for Kannada movies using movie names and other details.
-- **For You:** Get personalized movie recommendations.
-- **Mood Finder:** Discover movies based on your mood.
-- **Poster Discovery:** Upload a movie poster and find visually similar posters.
-- **Watchlist:** Save movies you want to watch.
-- **Movie Details:** Explore movie information, descriptions and posters.
+---
 
-## 🧠 Machine Learning Techniques
+## Step 1: Get a Free TMDB API Key
+1. Create a free account at [themoviedb.org](https://www.themoviedb.org/signup).
+2. Log in and go to **Settings → API** ([themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)).
+3. Request a **Developer** API key (fill the short form with "Personal/Academic project").
+4. Copy either:
+   - Your **API Key (v3 auth)** (32-character string), **OR**
+   - Your **API Read Access Token (v4 auth)** (long token starting with `eyJ...`).
+   *(KannadaFlix AI automatically supports both!)*
 
-- Content-Based Filtering
-- TF-IDF Vectorization
-- Cosine Similarity
-- Perceptual Hashing (dHash)
-- RGB Color Histogram
-- Image Layout Comparison
+---
 
-## 🛠️ Technologies Used
+## Step 2: Configure `.env`
+1. Inside `kannadaflix_ai/`, copy `.env.example` to `.env`:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Open `.env` in Notepad or VS Code and paste your key:
+   ```env
+   TMDB_API_KEY=your_actual_tmdb_key_here
+   ```
+   *(You can also paste the key directly in the app's setup screen on first launch.)*
 
-- Python
-- Streamlit
-- Pandas
-- NumPy
-- Scikit-learn
-- SQLite
-- Pillow
-- TMDB API
+---
 
-## 📂 Project Dataset
+## Step 3: Run on Windows (PowerShell)
 
-The current prototype includes 25 Kannada movie records. TMDB API integration is used to retrieve available movie information and posters.
-
-## ⚙️ Installation and Setup
-
-**1. Clone the repository**
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+### Option A — Automated Script
+```powershell
+cd kannadaflix_ai
+.\setup_and_run.ps1
 ```
 
-**2. Open the project folder**
-
-```bash
-cd KannadaFlix-AI
+If PowerShell blocks the script with an **Execution Policy** error (`running scripts is disabled on this system`), run this once for the current terminal session:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\setup_and_run.ps1
 ```
 
-**3. Install the required packages**
-
-```bash
+### Option B — Manual Commands
+```powershell
+cd kannadaflix_ai
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+
+# Optional: pre-build dataset from CLI before launching UI
+python -m src.data_builder
+
+# Launch the web app
+streamlit run app.py
 ```
 
-**4. Configure your TMDB API key**
+---
 
-If using TMDB API features, configure your API key using the method specified in the project configuration. Never upload your private API key to GitHub.
-
-**5. Run the application**
-
-```bash
-python -m streamlit run app.py
-```
-
-**6. Open in your browser**
-
-```text
-http://localhost:8501
-```
-
-## 🎯 Project Objective
-
-The main objective is to make Kannada movie discovery easier by combining movie recommendations, mood-based discovery and poster similarity matching in one application.
-
-## 🚀 Future Enhancements
-
-- Expand the Kannada movie dataset.
-- Improve personalized recommendations.
-- Add support for more Indian languages.
-- Improve the user experience and search functionality.
-
-## 👩‍💻 Developed By
-
-- Pushyami C R
-- Swathi N B
-- Sumaiya
-- Sahana M D
-
-**Project:** KannadaFlix AI  
-**Category:** Machine Learning / Web Application
+## Troubleshooting
+- **`python` opens Microsoft Store / "file cannot be accessed":** Install Python 3.10+ from [python.org](https://www.python.org/downloads/) with **"Add Python to PATH"** checked, or disable the App Execution Alias for `python.exe` in Windows Settings → Apps → Advanced app settings → App execution aliases.
+- **TMDB 401 Unauthorized:** Verify there are no extra spaces or quotes around `TMDB_API_KEY` in `.env`.
+- **TMDB Connection Timeout (especially on Jio India):** Some Indian ISPs sinkhole `api.themoviedb.org` via default DNS (`49.44.79.236`), causing `ConnectTimeoutError`. Switch your Windows DNS to Cloudflare (`1.1.1.1`) or Google (`8.8.8.8`), or use another Wi-Fi/hotspot, then click **Refresh data** in the sidebar or run `python -m src.data_builder`.
+- **Network / Timeout errors:** TMDB occasionally throttles burst requests; wait 10 seconds and click **Refresh data** in the sidebar or **About & ML stats** page.
+- **Empty database:** Ensure `.env` has a valid key, then click **Build Kannada Movie Dataset from TMDB** on the welcome screen or run `python -m src.data_builder`.
